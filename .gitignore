@@ -1,0 +1,6 @@
+work/
+*.cf
+*.o
+*.ghw
+*.vcd
+*_tb

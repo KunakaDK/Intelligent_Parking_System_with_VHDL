@@ -1,6 +1,6 @@
-
-
 # Intelligent Parking System (FPGA/VHDL)
+
+[![Simulation](https://github.com/KunakaDK/Intelligent_Parking_System_with_VHDL/actions/workflows/ci.yml/badge.svg)](https://github.com/KunakaDK/Intelligent_Parking_System_with_VHDL/actions/workflows/ci.yml)
 
    
 
@@ -9,6 +9,8 @@
 This project is a complete VHDL implementation of an **Intelligent Parking Management System**, designed for deployment on an FPGA development board. The system provides real-time vehicle tracking, automated barrier control, and dynamic occupancy display using modular digital design principles.
 
 It ensures safety and efficiency by automating entry/exit logic while strictly enforcing capacity limits and obstacle detection.
+
+Group mini-project (7 students, GCSE2), ENSA Tétouan, 2025–2026. The full report and per-module explanations (French) are in [`docs/`](docs/).
 
 -----
 
@@ -98,4 +100,24 @@ enable_exit  <= '1' when (sensor_exit = '1') else '0'; -- Always '1' to prevent 
 2.  **Action:** Barrier opens until `limit_open` is hit.
 3.  **Transit:** System waits for `sensor_passage` to go HIGH (car under barrier) then LOW (car cleared).
 4.  **Close:** Barrier closes **only** if `sensor_passage` is '0'.
+
+-----
+
+## 📁 Repository Layout
+
+```
+rtl/        final integrated design: top_parking, compteur_places, controle_barriere, sevenseg_counter
+tb/         self-checking integration testbench (tb_top_parking)
+modules/    stand-alone module versions with their own testbenches (barrier, display, counter)
+scripts/    simulate.sh: compiles and runs every testbench with GHDL
+docs/       project report and module explanations (PDF, French)
+```
+
+## ✅ Simulation and Verification
+
+```bash
+./scripts/simulate.sh     # requires GHDL (VHDL-2008)
+```
+
+The integration testbench drives a 4-place lot through four phases (fill it, try two entries while full, release half, refill) and reads the design's internal free-places counter through a VHDL-2008 external name. It asserts the expected count after reset and after every phase, and that both entries were refused while the lot was full, ending with `ALL CHECKS PASSED`. The module testbenches report their behaviour but do not yet assert expected values. GitHub Actions runs the script on every push.
 

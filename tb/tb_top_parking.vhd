@@ -201,6 +201,16 @@ BEGIN
       END IF;
     END PROCEDURE;
 
+    -- Self-check: compare the DUT's internal free-places counter with the expected value.
+    PROCEDURE check_places(expected : INTEGER; phase : STRING) IS
+      ALIAS dut_places IS << SIGNAL .tb_top_parking.DUT.nb_places_dispo : STD_LOGIC_VECTOR(6 DOWNTO 0) >>;
+    BEGIN
+      ASSERT to_integer(unsigned(dut_places)) = expected
+        REPORT phase & ": DUT reports " & INTEGER'IMAGE(to_integer(unsigned(dut_places)))
+               & " free places, expected " & INTEGER'IMAGE(expected)
+        SEVERITY FAILURE;
+    END PROCEDURE;
+
   BEGIN
     REPORT "=================================================";
     REPORT "DEBUT DU TEST - Parking de " & INTEGER'IMAGE(MAX_PLACES) & " places";
@@ -211,6 +221,7 @@ BEGIN
     WAIT FOR 200 ns;
     rst <= '0';
     WAIT FOR 100 ns;
+    check_places(MAX_PLACES, "After reset");
     
     REPORT " ";
     REPORT "=================================================";
@@ -221,6 +232,7 @@ BEGIN
       entree_voiture;
       WAIT FOR 100 ns;  -- Délai entre voitures
     END LOOP;
+    check_places(0, "Phase 1 (lot filled)");
     
     REPORT " ";
     REPORT "=================================================";
@@ -231,6 +243,10 @@ BEGIN
       entree_voiture;
       WAIT FOR 100 ns;
     END LOOP;
+    check_places(0, "Phase 2 (entries refused when full)");
+    ASSERT nb_tentatives_refusees = 2
+      REPORT "Phase 2: expected 2 refused entries, got " & INTEGER'IMAGE(nb_tentatives_refusees)
+      SEVERITY FAILURE;
     
     REPORT " ";
     REPORT "=================================================";
@@ -241,6 +257,7 @@ BEGIN
       sortie_voiture;
       WAIT FOR 100 ns;
     END LOOP;
+    check_places(MAX_PLACES / 2, "Phase 3 (half released)");
     
     REPORT " ";
     REPORT "=================================================";
@@ -253,6 +270,8 @@ BEGIN
     END LOOP;
     
     WAIT FOR 100 ns;
+    check_places(0, "Phase 4 (refilled)");
+    REPORT "ALL CHECKS PASSED" SEVERITY NOTE;
     done <= TRUE;
     WAIT;
   END PROCESS;

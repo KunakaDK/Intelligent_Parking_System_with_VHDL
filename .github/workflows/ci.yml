@@ -1,0 +1,16 @@
+name: Simulation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ghdl:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GHDL
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ghdl
+      - name: Run all testbenches
+        run: ./scripts/simulate.sh
